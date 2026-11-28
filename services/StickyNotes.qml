@@ -37,7 +37,7 @@ Singleton {
         if (!t)
             return;
         const offset = (notes.length % 6) * 30;
-        notes = [...notes, { id: Date.now(), text: t, screen: screen || (Quickshell.screens[0]?.name ?? ""), x: 400 + offset, y: 150 + offset }];
+        notes = [...notes, { id: Math.max(Date.now(), ...notes.map(n => n.id + 1)), text: t, screen: screen || (Quickshell.screens[0]?.name ?? ""), x: 400 + offset, y: 150 + offset }];
         save();
     }
 
@@ -101,6 +101,33 @@ Singleton {
 
     IpcHandler {
         target: "stickyNotes"
+
+        function list(): string {
+            return JSON.stringify(root.notes.map(n => ({id: n.id, text: n.text})));
+        }
+
+        function read(id: string): string {
+            return JSON.stringify(root.notes.find(n => String(n.id) === id) ?? null);
+        }
+
+        function edit(id: string, text: string): string {
+            if (!root.ready || root.loadFailed || !text.trim() || !root.notes.some(n => String(n.id) === id))
+                return "Cannot edit note";
+            root.update(Number(id), {text: text});
+            return read(id);
+        }
+
+        function append(id: string, text: string): string {
+            const note = root.notes.find(n => String(n.id) === id);
+            return note ? edit(id, note.text + "\n" + text) : "Unknown note";
+        }
+
+        function remove(id: string): string {
+            if (!root.ready || root.loadFailed || !root.notes.some(n => String(n.id) === id))
+                return "Cannot remove note";
+            root.remove(Number(id));
+            return read(id);
+        }
 
         function toggleHidden(): void {
             root.hidden = !root.hidden;

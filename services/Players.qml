@@ -136,6 +136,28 @@ Singleton {
     }
 
     IpcHandler {
+        function control(player: string, action: string): string {
+            const matches = root.list.filter(p => root.getIdentity(p).toLowerCase() === player.toLowerCase());
+            if (matches.length !== 1)
+                return "Unknown or ambiguous player";
+            const p = matches[0];
+            if (action === "play" && p.canPlay) p.play();
+            else if (action === "pause" && p.canPause) p.pause();
+            else if (action === "next" && p.canGoNext) p.next();
+            else if (action === "previous" && p.canGoPrevious) p.previous();
+            else if (action === "stop") p.stop();
+            else return "Unsupported player action";
+            return "Requested " + action + " for " + player;
+        }
+
+        function status(player: string): string {
+            const matches = root.list.filter(p => root.getIdentity(p).toLowerCase() === player.toLowerCase());
+            if (matches.length !== 1)
+                return "Unknown or ambiguous player";
+            const p = matches[0];
+            return JSON.stringify({playing: p.isPlaying, title: p.trackTitle, artist: p.trackArtist});
+        }
+
         function getActive(prop: string): string {
             const active = root.active;
             return active ? active[prop] ?? "Invalid property" : "No active player";

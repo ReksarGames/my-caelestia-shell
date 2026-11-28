@@ -30,6 +30,7 @@ MouseArea {
     property list<MenuItem> items
     property MenuItem active: items[0] ?? null
     property bool expanded
+    property bool selectOnClick: true
 
     signal itemSelected(item: MenuItem)
 
@@ -152,7 +153,8 @@ MouseArea {
                             disabled: !root.expanded
                             onClicked: {
                                 root.itemSelected(item.modelData);
-                                root.active = item.modelData;
+                                if (root.selectOnClick)
+                                    root.active = item.modelData;
                                 item.modelData.clicked();
                                 root.expanded = false;
                             }

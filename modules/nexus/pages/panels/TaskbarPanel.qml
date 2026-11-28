@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.I18n
 import qs.modules.nexus.common
+import qs.services
 
 PageBase {
     id: root
@@ -17,9 +18,18 @@ PageBase {
         width: root.cappedWidth
         spacing: Tokens.spacing.extraSmall / 2
 
+        SliderRow {
+            first: true
+            last: true
+            icon: "opacity"
+            label: Tr.tr("Taskbar background opacity")
+            value: Config.bar.backgroundOpacity < 0 ? Colours.tPalette.m3surface.a : Math.min(1, Config.bar.backgroundOpacity)
+            valueLabel: `${Math.round(value * 100)}%`
+            onMoved: v => GlobalConfig.bar.backgroundOpacity = Math.round(v * 100) / 100
+        }
+
         // Behaviour
         SectionHeader {
-            first: true
             text: Tr.tr("Behaviour")
         }
 

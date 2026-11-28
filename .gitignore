@@ -4,3 +4,7 @@
 build/
 .cache/
 logs
+electricity-monitor.local.json
+electricity-monitor.cache.json
+electricity-monitor.local.json.*
+electricity-monitor.cache.json.*

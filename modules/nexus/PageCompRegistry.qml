@@ -1,5 +1,6 @@
 pragma Singleton
 
+import qs.modules.electricity as ElectricityPlugin
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
@@ -114,6 +115,9 @@ QtObject {
                 }
                 Component {
                     GesturesPage {}
+                }
+                Component {
+                    ElectricityPlugin.Settings {}
                 }
             }
         },

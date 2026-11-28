@@ -16,6 +16,7 @@ ConnectedRect {
     property alias fallbackText: splitButton.fallbackText
     property alias fallbackIcon: splitButton.fallbackIcon
     property alias menuOnTop: splitButton.menuOnTop
+    property bool selectOnClick: true
 
     signal selected(item: MenuItem)
 
@@ -60,6 +61,7 @@ ConnectedRect {
 
             type: SplitButton.Tonal
             stateLayer.onClicked: splitButton.expanded = !splitButton.expanded
+            menu.selectOnClick: root.selectOnClick
             menu.onItemSelected: item => root.selected(item)
         }
     }

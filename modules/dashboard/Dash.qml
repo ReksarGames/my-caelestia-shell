@@ -1,3 +1,5 @@
+import QtQuick
+import qs.modules.electricity as ElectricityPlugin
 import "dash"
 import QtQuick.Layouts
 import Caelestia.Config
@@ -96,6 +98,16 @@ GridLayout {
         Media {
             id: media
         }
+    }
+
+    Loader {
+        Layout.row: 2
+        Layout.column: 0
+        Layout.columnSpan: 6
+        Layout.fillWidth: true
+        visible: active
+        active: !!Electricity.cfg.enabled
+        sourceComponent: ElectricityPlugin.Widget {}
     }
 
     component Rect: StyledRect {

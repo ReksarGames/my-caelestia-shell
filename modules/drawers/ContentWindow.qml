@@ -43,6 +43,15 @@ StyledWindow {
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
 
     property color surfaceColour: Colours.tPalette.m3surface
+    readonly property real barBackgroundOpacity: contentItem.Config.bar.backgroundOpacity < 0 ? surfaceColour.a : Math.min(1, contentItem.Config.bar.backgroundOpacity)
+    readonly property bool adjustBarOpacity: bar.visible && barBackgroundOpacity !== surfaceColour.a
+    readonly property real backdropOpacity: adjustBarOpacity ? Math.max(surfaceColour.a, barBackgroundOpacity) : surfaceColour.a
+
+    function opacityMaskColour(opacity: real): color {
+        // Undo the effect's smoothstep so the slider sets the resulting opacity directly.
+        const ratio = opacity / Math.max(0.0001, backdropOpacity);
+        return Qt.rgba(1, 1, 1, 0.5 - Math.sin(Math.asin(1 - 2 * ratio) / 3));
+    }
 
     readonly property int dragMaskPadding: {
         if (focusGrab.active || panels.popouts.isDetached)
@@ -148,12 +157,42 @@ StyledWindow {
 
     Item {
         anchors.fill: parent
-        opacity: root.surfaceColour.a
+        opacity: root.backdropOpacity
         layer.enabled: true
         layer.effect: MultiEffect {
+            id: barEffect
+
+            maskEnabled: root.adjustBarOpacity
+            maskSource: barOpacityMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
             shadowEnabled: true
             blurMax: 15
             shadowColor: Qt.alpha(Colours.palette.m3shadow, Math.max(0, root.shadowOpacity))
+
+            Item {
+                id: barOpacityMask
+
+                visible: false
+                width: barEffect.itemRect.width
+                height: 1
+                layer.enabled: root.adjustBarOpacity
+
+                Rectangle {
+                    id: leftMask
+
+                    width: bar.implicitWidth - barEffect.itemRect.x
+                    height: parent.height
+                    color: root.opacityMaskColour(root.barBackgroundOpacity)
+                }
+
+                Rectangle {
+                    anchors.left: leftMask.right
+                    anchors.right: parent.right
+                    height: parent.height
+                    color: root.opacityMaskColour(root.surfaceColour.a)
+                }
+            }
         }
 
         BlobGroup {
