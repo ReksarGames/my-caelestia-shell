@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import Caelestia.Config
 import qs.components
 import qs.components.containers
+import qs.components.images
 import qs.components.controls
 import qs.services
 
@@ -16,13 +17,13 @@ Variants {
         id: win
 
         required property ShellScreen modelData
-        readonly property bool showWallpaperImage: contentItem.Config.background.wallpaperEnabled && (!Wallpapers.workshopPlaying || Wallpapers.showDesktopPreview)
+        readonly property bool showWallpaperImage: contentItem.Config.background.wallpaperEnabled && (!Wallpapers.workshopVisible || (Wallpapers.showPreview && Wallpapers.previewPath !== Wallpapers.actualCurrent))
 
         screen: modelData
         name: "background"
         WlrLayershell.exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: contentItem.Config.background.wallpaperEnabled && !Wallpapers.workshopPlaying ? WlrLayer.Background : WlrLayer.Bottom
-        color: showWallpaperImage ? "black" : "transparent"
+        WlrLayershell.layer: WlrLayer.Bottom
+        color: "transparent"
         surfaceFormat.opaque: false
 
         anchors.top: true
@@ -36,21 +37,64 @@ Variants {
             component: win
         }
 
+        // Keep the selected still mapped beneath the native renderer during scene changes.
+        PanelWindow {
+            screen: win.screen
+            WlrLayershell.namespace: "caelestia-wallpaper"
+            WlrLayershell.layer: WlrLayer.Background
+            WlrLayershell.exclusionMode: ExclusionMode.Ignore
+            anchors { top: true; bottom: true; left: true; right: true }
+            mask: Region {}
+            color: "transparent"
+            visible: win.contentItem.Config.background.wallpaperEnabled
+
+            Wallpaper { anchors.fill: parent }
+        }
+
         Item {
             id: behindClock
 
             anchors.fill: parent
 
-            Loader {
-                id: wallpaper
+            Item {
+                anchors.right: parent.right
+                height: parent.height
+                width: parent.width * remaining
+                clip: true
+                visible: remaining > 0
 
-                asynchronous: true
+                id: cover
+                property real remaining: 1
+                readonly property bool revealLive: !win.showWallpaperImage && Wallpapers.workshopVisible && wallpaper.status === Image.Ready
 
-                anchors.fill: parent
-                active: Config.background.wallpaperEnabled
-                visible: win.showWallpaperImage
+                function updateReveal(): void {
+                    reveal.stop();
+                    remaining = 1;
+                    if (revealLive)
+                        reveal.start();
+                }
 
-                sourceComponent: Wallpaper {}
+                onRevealLiveChanged: updateReveal()
+                Component.onCompleted: updateReveal()
+
+                NumberAnimation {
+                    id: reveal
+                    target: cover
+                    property: "remaining"
+                    from: 1
+                    to: 0
+                    duration: 320
+                    easing.type: Easing.InOutCubic
+                }
+
+                CachingImage {
+                    id: wallpaper
+                    anchors.right: parent.right
+                    width: behindClock.width
+                    height: behindClock.height
+                    path: Config.background.wallpaperEnabled ? Wallpapers.desktopImage : ""
+                    retainWhileLoading: true
+                }
             }
 
             Visualiser {

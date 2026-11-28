@@ -30,6 +30,14 @@ def import_wallpapers(steam, wallpapers, config, data, cache):
             except (KeyError, OSError, ValueError):
                 continue
 
+        # Unsubscribed items lose their Steam folder; drop them from the picker too.
+        for source, name in list(known.items()):
+            if not Path(source).is_dir():
+                (configs / f"{name}.toml").unlink(missing_ok=True)
+                (previews / f"{name}.jpg").unlink(missing_ok=True)
+                (cache / "workshop-snapshots" / name).unlink(missing_ok=True)
+                del known[source]
+
         for metadata in sorted(workshop.glob("*/project.json")):
             folder = metadata.parent.resolve()
             if folder.parent != workshop.resolve() or not folder.name.isdecimal():

@@ -57,6 +57,12 @@ PageBase {
         onTriggered: root.writeWindowOpacity()
     }
 
+    readonly property list<MenuItem> frameRates: [
+        MenuItem { text: "15 FPS"; value: 15 },
+        MenuItem { text: "30 FPS"; value: 30 },
+        MenuItem { text: "60 FPS"; value: 60 }
+    ]
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -217,6 +223,21 @@ PageBase {
             text: Tr.tr("Display wallpaper")
             checked: Config.background.wallpaperEnabled
             onToggled: GlobalConfig.background.wallpaperEnabled = checked
+        }
+
+        SelectRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            label: Tr.tr("Live wallpaper FPS")
+            menuItems: root.frameRates
+            active: root.frameRates.find(item => item.value === Wallpapers.workshopFps)
+            onSelected: item => Wallpapers.setWorkshopFps(item.value)
+        }
+
+        ToggleRow {
+            Layout.topMargin: Tokens.spacing.extraSmall / 2 - parent.spacing
+            text: Tr.tr("Приостанавливать живые обои в полноэкранном режиме")
+            checked: Wallpapers.pauseOnFullscreen
+            onToggled: Wallpapers.pauseOnFullscreen = checked
         }
 
         ToggleRow {
