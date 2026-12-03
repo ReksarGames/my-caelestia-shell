@@ -56,6 +56,14 @@ Variants {
 
             anchors.fill: parent
 
+            // Scene clocks and texts, drawn by the shell because the renderer leaks on them.
+            // Below the still cover, so they appear with the live scene once it is revealed.
+            WorkshopText {
+                anchors.fill: parent
+                visible: Wallpapers.workshopVisible && !win.showWallpaperImage
+                source: visible ? `${Quickshell.env("XDG_RUNTIME_DIR")}/caelestia-workshop/${Wallpapers.workshopConfig.split("/").pop().replace(/\.toml$/, "")}.text.json` : ""
+            }
+
             Item {
                 anchors.right: parent.right
                 height: parent.height

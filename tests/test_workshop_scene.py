@@ -40,6 +40,30 @@ class WorkshopSceneTests(unittest.TestCase):
             self.assertEqual(files["fonts/a.ttf"], b"font")
             self.assertEqual(json.loads(workshop_scene.read_pkg((item / "scene.pkg").read_bytes())[1]["scene.json"]), scene)
 
+    def test_overlay_describes_visible_text_in_world_space(self):
+        scene = {"objects": [
+            {"id": 1, "name": "Group", "origin": "100 200 0", "scale": {"user": "size", "value": "1 1 1"},
+             "visible": {"user": {"name": "place", "condition": "2"}, "value": False}},
+            {"id": 2, "name": "Clock", "parent": 1, "origin": "10 -20 0", "pointsize": 36, "font": "fonts/a.ttf",
+             "horizontalalign": "right", "color": {"user": "tint", "value": "1 1 1"},
+             "text": {"value": "12:34", "script": "export function update(value) { return value; }",
+                      "scriptproperties": {"use24h": {"user": "h24", "value": False}}}},
+            {"id": 3, "name": "Hidden", "parent": 1, "visible": False, "text": "x"},
+        ]}
+        item = {"general": {"properties": {"size": {"value": 0.5}, "place": {"value": "2"},
+                                           "tint": {"value": "1 0 0"}, "h24": {"value": True}}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            described = workshop_scene.overlay(scene, item, {"fonts/a.ttf": b"font"}, root, root / "copy",
+                                               root / "fonts", root)
+            (clock,) = described["layers"]
+            self.assertEqual((clock["x"], clock["y"], clock["sx"]), (105, 190, 0.5))  # slider scale applies to every axis
+            self.assertEqual((clock["pixelSize"], clock["halign"], clock["color"]), (150, "right", [1, 0, 0]))
+            self.assertEqual(clock["properties"], {"use24h": True})
+            self.assertEqual(clock["fontFile"], str(root / "copy/fonts/a.ttf"))
+            self.assertEqual((root / "fonts/a.ttf").read_bytes(), b"font")
+            self.assertNotIn("export", clock["script"])
+
     def test_scene_without_text_is_used_as_is(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
