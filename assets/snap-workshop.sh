@@ -55,7 +55,8 @@ for t in "${todo[@]}"; do
     {
         sed -e '/^source = /d' -e '/^\[hooks/,$d' "$t"
         printf '[hooks.wallpaper_applied]\ncommand = "/usr/bin/echo"\nargs = ["ready"]\n\n[outputs.%s]\nwallpaper_id = "snap"\n' "$out"
-        grep -m1 '^source = ' "$t"
+        # Same text-stripped copy the live renderer uses, so previews show no leaking clocks either.
+        printf 'source = "%s"\n' "$(python3 "$(dirname "$0")/workshop_scene.py" "$src" "$(dirname "$state")")"
     } > "$rt/snap.toml"
 
     # A separate runtime dir and network namespace sidestep we-layerd's single-instance lock and abstract socket.
